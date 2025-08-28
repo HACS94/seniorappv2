@@ -1,0 +1,34 @@
+# .htaccess para el directorio raíz de Seniorapp (ej. /seniorapp/)
+
+# 1. Deshabilitar el listado de directorios (Directory Listing)
+# Esto evita que los usuarios vean el contenido de un directorio si no hay un archivo index.php o index.html
+Options -Indexes
+
+# 2. Configuración de reescritura de URLs (si la necesitas en el futuro)
+# Asegúrate de que el módulo mod_rewrite de Apache esté habilitado
+# RewriteEngine On
+# RewriteBase /seniorapp/ # Ajusta esta ruta base según tu configuración
+
+# 3. Redireccionar a HTTPS (recomendado para producción)
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# 4. Evitar acceso directo a archivos de configuración o sensibles
+# Esto es para archivos que no deberían ser accesibles directamente desde el navegador.
+# Si db_config.php está en /seniorapp/config/, esta regla lo protege.
+<Files db_connection.php>
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Opcional: Bloquear acceso a archivos comunes de logs o backups si los tienes en este directorio
+# <FilesMatch "\.(log|bak|sql|zip|rar)$">
+#     Order allow,deny
+#     Deny from all
+# </FilesMatch>
+
+# NOTA IMPORTANTE sobre la autorización de logeo:
+# .htaccess no puede verificar sesiones PHP. La verificación de si un usuario está logueado
+# debe realizarse en CADA archivo PHP que requiera autenticación (ej. index.php, registro_evaluacion.php,
+# y todos tus scripts en la carpeta api/).
+# La redirección a login.php en caso de no estar logueado se maneja en el código PHP.
